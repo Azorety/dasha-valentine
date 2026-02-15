@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для Даши ❤️ Наша валентинка</title>
+    <!-- Библиотека Telegram WebApp -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Font Awesome для иконок (необязательно, но красиво) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #8B5A7D 0%, #D4A5A5 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Контейнер для падающих сердечек */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: rgba(255, 200, 220, 0.7);
+            user-select: none;
+            animation: fall linear infinite;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* Основной контент (поверх сердечек) */
+        .content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        /* Карточка с поздравлением */
+        .love-card {
+            background: rgba(255, 240, 245, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 30px 20px;
+            margin: 20px 0 25px;
+            box-shadow: 0 20px 40px rgba(139, 0, 80, 0.3), 0 0 0 3px rgba(255, 255, 255, 0.5) inset;
+            border: 1px solid rgba(255, 192, 203, 0.6);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            color: #9B1B4A;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        h1 i {
+            font-size: 2.8rem;
+            color: #E83F6F;
+            animation: heartbeat 1.5s ease infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.2); }
+            50% { transform: scale(1.1); }
+            70% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
+        .names {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(45deg, #E83F6F, #A53860);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 10px 0 5px;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+        }
+
+        .names span {
+            background: rgba(255,255,255,0.6);
+            padding: 5px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .love-letter {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            color: #5C2A3D;
+            margin: 25px 0 15px;
+            padding: 0 10px;
+            white-space: pre-line;
+        }
+
+        .love-letter i {
+            color: #E83F6F;
+            margin: 0 5px;
+        }
+
+        .signature {
+            font-size: 1.4rem;
+            font-style: italic;
+            color: #B8325C;
+            margin-top: 20px;
+            border-top: 2px dashed #F4A2B2;
+            padding-top: 20px;
+        }
+
+        /* Кнопки навигации */
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            border: none;
+            border-radius: 60px;
+            padding: 14px 28px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #9E2A5B;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(180, 70, 110, 0.3);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid white;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .nav-btn.active {
+            background: #E83F6F;
+            color: white;
+            border-color: #FFE9F0;
+        }
+
+        .nav-btn i {
+            font-size: 1.3rem;
+        }
+
+        /* Фотогалерея */
+        .gallery-section {
+            background: rgba(255, 245, 250, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 25px 20px;
+            margin: 20px 0;
+            box-shadow: 0 15px 35px rgba(128, 0, 64, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .gallery-title {
+            font-size: 2rem;
+            color: #A13560;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .photo-card {
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            border: 3px solid #FFB6C1;
+        }
+
+        .photo-card:hover {
+            transform: scale(1.02);
+        }
+
+        .photo-img {
+            width: 100%;
+            aspect-ratio: 1/1.2;
+            object-fit: cover;
+            display: block;
+            background: linear-gradient(45deg, #F8C9D4, #FFD9E5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #A75D75;
+            font-size: 2rem;
+        }
+
+        /* Заглушки для фото (замените на свои изображения) */
+        .photo-img i {
+            font-size: 3rem;
+            color: #E6738F;
+        }
+
+        .photo-caption {
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #992B52;
+            background: #FFF0F5;
+            font-size: 0.95rem;
+        }
+
+        /* Кнопка Telegram */
+        .tg-button {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50px;
+            padding: 16px 24px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #A53860;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 25px;
+            border: 2px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tg-button i {
+            font-size: 1.3rem;
+        }
+
+        /* Скрытые секции */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Адаптация под темную тему Telegram */
+        body[data-theme="dark"] .love-card,
+        body[data-theme="dark"] .gallery-section,
+        body[data-theme="dark"] .nav-btn {
+            background: rgba(40, 25, 35, 0.9);
+            color: #FFD9E5;
+        }
+
+        body[data-theme="dark"] .love-letter {
+            color: #FFD0DC;
+        }
+
+        body[data-theme="dark"] .photo-caption {
+            background: #392630;
+            color: #FFB6C1;
+        }
+
+        /* Индикатор загрузки фото (для реальных картинок замените фон) */
+        .photo-img.real-image {
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Контейнер для падающих сердечек -->
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <div class="content">
+        <!-- Верхний заголовок с именем (имя Даши подставляется) -->
+        <div class="love-card">
+            <h1>
+                <i class="fas fa-heart"></i> Для Даши <i class="fas fa-heart"></i>
+            </h1>
+            <div class="names">
+                <span>Даня</span>
+                <i class="fas fa-infinity"></i>
+                <span>Даша</span>
+            </div>
+            <div class="love-letter" id="loveLetter">
+                <i class="fas fa-quote-left"></i> 
+                Моя любимая Даша, каждый день с тобой — это подарок. Твоя улыбка освещает мою жизнь, а смех звучит как самая прекрасная музыка. Спасибо тебе за тепло, заботу и бесконечную нежность. Ты — моё счастье, моя половинка, моя любовь.
+                
+                С Днём Святого Валентина, моя хорошая! Пусть наша история длится вечно. 
+                <i class="fas fa-quote-right"></i>
+            </div>
+            <div class="signature">
+                Навсегда твой, Даня ❤️
+            </div>
+        </div>
+
+        <!-- Кнопки переключения: слова или фото -->
+        <div class="nav-buttons">
+            <button class="nav-btn active" id="showWordsBtn">
+                <i class="fas fa-heart"></i> Слова любви
+            </button>
+            <button class="nav-btn" id="showPhotosBtn">
+                <i class="fas fa-camera-retro"></i> Наши фото
+            </button>
+        </div>
+
+        <!-- Секция со словами (дублирует верхнюю карточку, но можно дополнить) -->
+        <div class="section active" id="wordsSection">
+            <div class="love-card" style="margin-top: 0;">
+                <h2 style="color:#B33F6A; margin-bottom:15px;">
+                    <i class="fas fa-star"></i> Почему я люблю тебя <i class="fas fa-star"></i>
+                </h2>
+                <ul style="list-style: none; text-align: left; font-size:1.2rem; color:#64243E;">
+                    <li style="margin:15px 0;"><i class="fas fa-check-circle" style="color:#E83F6F;"></i> За твой искренний смех</li>
+                    <li style="margin:15px 0;"><i class="fas fa-check-circle" style="color:#E83F6F;"></i> За то, как ты смотришь на меня</li>
+                    <li style="margin:15px 0;"><i class="fas fa-check-circle" style="color:#E83F6F;"></i> За твою доброту и заботу</li>
+                    <li style="margin:15px 0;"><i class="fas fa-check-circle" style="color:#E83F6F;"></i> За наши бесконечные разговоры</li>
+                    <li style="margin:15px 0;"><i class="fas fa-check-circle" style="color:#E83F6F;"></i> За то, что ты просто есть</li>
+                </ul>
+                <p style="font-size:2rem; margin:20px 0 10px;">💕 💞 💓</p>
+            </div>
+        </div>
+
+        <!-- Секция с фотографиями (галерея) -->
+        <div class="section" id="photosSection">
+            <div class="gallery-section">
+                <div class="gallery-title">
+                    <i class="fas fa-images"></i> Наши моменты
+                </div>
+                <div class="gallery-grid" id="photoGallery">
+                    <!-- Фото 1 -->
+                    <div class="photo-card">
+                        <div class="photo-img" style="background: #FFCAD4;">
+                            <i class="fas fa-camera"></i>
+                            <!-- Для реального фото замените на:
+                            <img src="ссылка_на_фото" style="width:100%; height:100%; object-fit:cover;"> 
+                            или задайте background-image
+                            -->
+                        </div>
+                        <div class="photo-caption">💖 Любимый лифт</div>
+                    </div>
+                    <!-- Фото 2 -->
+                    <div class="photo-card">
+                        <div class="photo-img" style="background: #FFD9E5;">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="photo-caption">🌅 Горы</div>
+                    </div>
+                    <!-- Фото 3 -->
+                    <div class="photo-card">
+                        <div class="photo-img" style="background: #FCC5D0;">
+                            <i class="fas fa-kiss"></i>
+                        </div>
+                        <div class="photo-caption">🌊 Севастополь</div>
+                    </div>
+                    <!-- Фото 4 -->
+                    <div class="photo-card">
+                        <div class="photo-img" style="background: #FBC1CB;">
+                            <i class="fas fa-umbrella-beach"></i>
+                        </div>
+                        <div class="photo-caption">🍪 Печеньки</div>
+                    </div>
+                    <!-- Фото 5 -->
+                    <div class="photo-card">
+                        <div class="photo-img" style="background: #FEC9D4;">
+                            <i class="fas fa-snowman"></i>
+                        </div>
+                        <div class="photo-caption">❄️ Новый год</div>
+                    </div>
+                    <!-- Фото 6 -->
+                    <div class="photo-card">
+                        <div class="photo-img" style="background: #FBC7D3;">
+                            <i class="fas fa-glass-cheers"></i>
+                        </div>
+                        <div class="photo-caption">🏖️ Алушта</div>
+                    </div>
+                </div>
+                <p style="text-align:center; color:#AC5070; margin-top:20px;">
+                    <i class="fas fa-heart" style="color:#E83F6F;"></i> 
+                    Каждое фото — это часть нашей истории
+                    <i class="fas fa-heart" style="color:#E83F6F;"></i>
+                </p>
+            </div>
+        </div>
+
+        <!-- Кнопка закрытия Telegram WebApp -->
+        <button class="tg-button" id="closeBtn">
+            <i class="fas fa-heart"></i> Спасибо, что ты есть, принцесса
+            <i class="fas fa-heart"></i>
+        </button>
+    </div>
+
+    <script>
+        (function() {
+            // Инициализация Telegram WebApp
+            const tg = window.Telegram.WebApp;
+            tg.expand();
+            tg.enableClosingConfirmation();
+
+            // Устанавливаем тему
+            const colorScheme = tg.colorScheme;
+            document.body.setAttribute('data-theme', colorScheme);
+
+            // Попробуем получить имя (но оставим Даша по умолчанию, т.к. это для неё)
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                const userName = tg.initDataUnsafe.user.first_name;
+                // можем использовать где-то, но основной заголовок уже "Для Даши"
+                console.log('Пользователь Telegram:', userName);
+            }
+
+            // Элементы
+            const showWordsBtn = document.getElementById('showWordsBtn');
+            const showPhotosBtn = document.getElementById('showPhotosBtn');
+            const wordsSection = document.getElementById('wordsSection');
+            const photosSection = document.getElementById('photosSection');
+            const closeBtn = document.getElementById('closeBtn');
+
+            // Переключение на "Слова любви"
+            showWordsBtn.addEventListener('click', () => {
+                showWordsBtn.classList.add('active');
+                showPhotosBtn.classList.remove('active');
+                wordsSection.classList.add('active');
+                photosSection.classList.remove('active');
+                tg.HapticFeedback.impactOccurred('light');
+            });
+
+            // Переключение на "Наши фото"
+            showPhotosBtn.addEventListener('click', () => {
+                showPhotosBtn.classList.add('active');
+                showWordsBtn.classList.remove('active');
+                photosSection.classList.add('active');
+                wordsSection.classList.remove('active');
+                tg.HapticFeedback.impactOccurred('light');
+            });
+
+            // Закрыть (с красивым сообщением)
+            closeBtn.addEventListener('click', () => {
+                tg.showPopup({
+                    title: '❤️ Для Даши ❤️',
+                    message: 'Тёма передал тебе огромное сердечко! Люблю тебя!',
+                    buttons: [{ type: 'close', text: 'Обнимаю 💕' }]
+                });
+                tg.HapticFeedback.notificationOccurred('success');
+                
+                // Можно закрыть не сразу, а через секунду
+                setTimeout(() => {
+                    tg.close();
+                }, 1500);
+            });
+
+            // Создание падающих сердечек
+            const heartsContainer = document.getElementById('heartsContainer');
+            const heartsCount = 25; // количество одновременно
+            
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                
+                // Случайный символ сердечка
+                const heartSymbols = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🤍', '💖', '💗', '💓', '💕', '💞'];
+                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                
+                // Случайные параметры
+                const size = Math.floor(Math.random() * 20) + 15; // от 15 до 35px
+                heart.style.fontSize = size + 'px';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = Math.random() * 5 + 5 + 's'; // 5-10 секунд
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.opacity = Math.random() * 0.6 + 0.2;
+                
+                heartsContainer.appendChild(heart);
+                
+                // Удалить сердечко после окончания анимации
+                setTimeout(() => {
+                    heart.remove();
+                }, parseFloat(heart.style.animationDuration) * 1000 + 1000);
+            }
+            
+            // Создаем начальные сердечки
+            for (let i = 0; i < heartsCount; i++) {
+                setTimeout(() => createHeart(), i * 200); // чтобы не все сразу
+            }
+            
+            // Добавляем новые сердечки каждые 2 секунды
+            setInterval(createHeart, 2000);
+
+            // Готово
+            tg.ready();
+
+            // Меняем цвета шапки под фон
+            try {
+                tg.setHeaderColor(colorScheme === 'dark' ? '#391F2C' : '#D49CA0');
+                tg.setBackgroundColor(colorScheme === 'dark' ? '#24171D' : '#FADADD');
+            } catch (e) {}
+        })();
+    </script>
+
+    <script>
+        // Пример, как заменить картинки, если у вас есть ссылки
+        const photoDivs = document.querySelectorAll('.photo-img');
+        const imageUrls = [
+            '1.jpg',
+            '2.jpg',
+            '3.jpg',
+            '4.jpg',
+            '5.jpg',
+            '6.jpg'
+        ];
+        photoDivs.forEach((div, index) => {
+            if (imageUrls[index]) {
+                div.style.backgroundImage = `url('${imageUrls[index]}')`;
+                div.style.backgroundSize = 'cover';
+                div.innerHTML = ''; // убираем иконку
+            }
+        });
+    </script>
+   
+</body>
+</html>
+Что добавлено и изменено:
